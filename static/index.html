@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Letter - 使い捨てメールアドレスサービス</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Roboto', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #1d1d1f;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            width: 100%;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #1d1d1f;
+            text-decoration: none;
+        }
+
+        .logo-emoji {
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            white-space: nowrap;
+            min-height: 44px;
+        }
+
+        .btn-primary {
+            background: #007AFF;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #0051D5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(0, 0, 0, 0.04);
+            color: #1d1d1f;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-google {
+            background: white;
+            color: #1d1d1f;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-google:hover {
+            border-color: rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .btn-logout {
+            background: transparent;
+            color: #d32f2f;
+            padding: 8px 16px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(211, 47, 47, 0.08);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1d1d1f;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1d1d1f;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            font-size: 17px;
+            color: #6e6e73;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #1b5e20;
+            font-size: 15px;
+            border: 1px solid rgba(27, 94, 32, 0.1);
+        }
+
+        .email-display {
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .email-text {
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 16px;
+            color: #1d1d1f;
+            font-weight: 500;
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+            color: #007AFF;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            background: #007AFF;
+            color: white;
+            border-color: #007AFF;
+            transform: scale(1.05);
+        }
+
+        .inbox-container {
+            margin-top: 24px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .email-item {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .email-item:hover {
+            background: white;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transform: translateX(4px);
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+
+        .email-from {
+            font-weight: 600;
+            color: #1d1d1f;
+            font-size: 15px;
+        }
+
+        .email-time {
+            color: #86868b;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .email-subject {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        .otp-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #86868b;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 122, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: #007AFF;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-body {
+            line-height: 1.6;
+        }
+
+        .modal-body p {
+            margin-bottom: 12px;
+            color: #1d1d1f;
+        }
+
+        .modal-body strong {
+            color: #6e6e73;
+            font-weight: 500;
+        }
+
+        .modal-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 20px 0;
+        }
+
+        .modal-text {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            border-left: 4px solid #c62828;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            border-left: 4px solid #2e7d32;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 32px 20px;
+            text-align: center;
+            color: #86868b;
+            font-size: 13px;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.1), transparent);
+            margin: 32px 0;
+        }
+
+        @media (max-width: 640px) {
+            .header-content {
+                padding: 12px 16px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .logo-emoji {
+                font-size: 24px;
+            }
+
+            .btn {
+                padding: 8px 16px;
+                font-size: 14px;
+                min-height: 40px;
+            }
+
+            .card {
+                padding: 24px 20px;
+                border-radius: 12px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                font-size: 15px;
+            }
+
+            .email-display {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .copy-btn {
+                width: 100%;
+            }
+
+            .email-item {
+                padding: 16px;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="/" class="logo">
+                <span class="logo-emoji">📧</span>
+                <span>Q-Letter</span>
+            </a>
+            <div class="header-actions" id="headerActions"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="user-info-display"></div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="card" style="display: none;">
+            <h1>使い捨てメールアドレス</h1>
+            <p class="subtitle">プライバシーを守り、スパムを防ぐ一時的なメールアドレスを今すぐ作成</p>
+            
+            <button class="btn btn-primary" onclick="createTempEmail()" style="width: 100%; margin-bottom: 16px;">
+                <span>一時ログイン</span>
+            </button>
+            
+            <div class="divider"></div>
+            
+            <button class="btn btn-google" onclick="googleLogin()" style="width: 100%;">
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                    <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+                    <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+                    <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/>
+                    <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z"/>
+                </svg>
+                <span>Googleでログイン</span>
+            </button>
+        </div>
+
+        <!-- Email Section -->
+        <div id="emailSection" style="display: none;">
+            <div class="card">
+                <h2>メールアドレス</h2>
+                <div id="emailDisplay"></div>
+                <button class="btn btn-primary" onclick="generateNewEmail()" style="width: 100%;">
+                    <span>新しいアドレスを生成</span>
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>受信箱</h2>
+                <button class="btn btn-secondary" onclick="refreshInbox()" style="margin-bottom: 16px;">
+                    <span>🔄 更新</span>
+                </button>
+                <div class="inbox-container" id="inboxContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📬</div>
+                        <div class="empty-state-text">メールはまだありません</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <footer>
+        <p>© 2026 Q-Letter. すべての権利を保有しています。</p>
+    </footer>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let tempToken = localStorage.getItem('temp_token');
+        let currentEmail = localStorage.getItem('current_email');
+        let autoRefreshInterval = null;
+
+        // 初期化
+        window.onload = function() {
+            checkAuth();
+        };
+
+        // 認証状態チェック
+        function checkAuth() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlToken = urlParams.get('token');
+            const urlEmail = urlParams.get('email');
+            
+            if (urlToken) {
+                tempToken = urlToken;
+                localStorage.setItem('temp_token', tempToken);
+                if (urlEmail) {
+                    showUserInfo(urlEmail);
+                }
+                window.history.replaceState({}, document.title, '/');
+            }
+            
+            if (tempToken) {
+                showEmailSection();
+                if (currentEmail) {
+                    displayCurrentEmail(currentEmail);
+                    refreshInbox();
+                    startAutoRefresh();
+                }
+            } else {
+                showLoginSection();
+            }
+        }
+
+        // ログイン画面表示
+        function showLoginSection() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('emailSection').style.display = 'none';
+            document.getElementById('headerActions').innerHTML = '';
+        }
+
+        // メール画面表示
+        function showEmailSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('emailSection').style.display = 'block';
+            updateHeaderActions();
+        }
+
+        // ヘッダーアクション更新
+        function updateHeaderActions() {
+            document.getElementById('headerActions').innerHTML = `
+                <button class="btn btn-secondary" onclick="refreshInbox()">
+                    <span>受信箱を確認</span>
+                </button>
+                <button class="btn btn-logout" onclick="logout()">
+                    <span>ログアウト</span>
+                </button>
+            `;
+        }
+
+        // ユーザー情報表示
+        function showUserInfo(email) {
+            const userInfoDiv = document.getElementById('user-info-display');
+            userInfoDiv.innerHTML = `<div class='user-info'>✓ ログイン中: ${email}</div>`;
+        }
+
+        // 一時ログイン
+        async function createTempEmail() {
+            try {
+                const response = await fetch(`${API_BASE}/login/temp`, {
+                    method: 'POST'
+                });
+                
+                if (!response.ok) throw new Error('Login failed');
+                
+                const data = await response.json();
+                tempToken = data.temp_token;
+                localStorage.setItem('temp_token', tempToken);
+                
+                showMessage('ログインしました', 'success');
+                showEmailSection();
+            } catch (error) {
+                showMessage('ログインに失敗しました', 'error');
+                console.error(error);
+            }
+        }
+
+        // Googleログイン
+        function googleLogin() {
+            window.location.href = `${API_BASE}/login/google`;
+        }
+
+        // 新しいメールアドレス生成
+        async function generateNewEmail() {
+            if (!tempToken) {
+                showMessage('先にログインしてください', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/generate_email`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({temp_token: tempToken})
+                });
+                
+                if (!response.ok) throw new Error('Generation failed');
+                
+                const data = await response.json();
+                currentEmail = data.email;
+                localStorage.setItem('current_email', currentEmail);
+                
+                displayCurrentEmail(currentEmail);
+                showMessage('メールアドレスを生成しました', 'success');
+                refreshInbox();
+                startAutoRefresh();
+            } catch (error) {
+                showMessage('メールアドレスの生成に失敗しました', 'error');
+                console.error(error);
+            }
+        }
+
+        // 現在のメールアドレス表示
+        function displayCurrentEmail(email) {
+            document.getElementById('emailDisplay').innerHTML = `
+                <div class="email-display">
+                    <span class="email-text">${email}</span>
+                    <button class="copy-btn" onclick="copyEmail()">コピー</button>
+                </div>
+            `;
+        }
+
+        // メールアドレスコピー
+        function copyEmail() {
+            navigator.clipboard.writeText(currentEmail).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ コピーしました';
+                btn.style.background = '#34C759';
+                btn.style.color = 'white';
+                btn.style.borderColor = '#34C759';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    btn.style.borderColor = '';
+                }, 2000);
+            });
+        }
+
+        // 受信箱更新
+        async function refreshInbox() {
+            if (!currentEmail) return;
+            
+            const container = document.getElementById('inboxContainer');
+            container.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/inbox/${encodeURIComponent(currentEmail)}`);
+                
+                if (!response.ok) throw new Error('Fetch failed');
+                
+                const mails = await response.json();
+                displayEmails(mails);
+            } catch (error) {
+                container.innerHTML = `<div class="error-message">受信箱の取得に失敗しました</div>`;
+                console.error(error);
+            }
+        }
+
+        // メール一覧表示
+        function displayEmails(mails) {
+            const container = document.getElementById('inboxContainer');
+            
+            if (!mails || mails.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📬</div>
+                        <div class="empty-state-text">メールはまだありません</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = mails.map(mail => `
+                <div class="email-item" onclick="viewMail(${mail.id})">
+                    <div class="email-header">
+                        <span class="email-from">${escapeHtml(mail.sender)}</span>
+                        <span class="email-time">${formatTime(mail.created_at)}</span>
+                    </div>
+                    <div class="email-subject">
+                        ${escapeHtml(mail.subject || '(件名なし)')}
+                        ${mail.otp ? `<span class="otp-badge">🔑 OTP</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // メール詳細表示
+        async function viewMail(mailId) {
+            try {
+                const response = await fetch(`${API_BASE}/mail/${mailId}`);
+                if (!response.ok) throw new Error('Fetch failed');
+                
+                const mail = await response.json();
+                
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">📧 メール詳細</div>
+                        <div class="modal-body">
+                            <p><strong>From:</strong> ${escapeHtml(mail.sender)}</p>
+                            <p><strong>To:</strong> ${escapeHtml(mail.recipient)}</p>
+                            <p><strong>Subject:</strong> ${escapeHtml(mail.subject || '(件名なし)')}</p>
+                            <p><strong>日時:</strong> ${new Date(mail.created_at).toLocaleString('ja-JP')}</p>
+                            ${mail.otp ? `<p><strong>🔑 OTP:</strong> <span style="font-size: 1.3em; color: #667eea; font-weight: 600;">${escapeHtml(mail.otp)}</span></p>` : ''}
+                            <div class="modal-divider"></div>
+                            <div class="modal-text">${escapeHtml(mail.raw)}</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="this.closest('.modal').remove()" style="width: 100%; margin-top: 20px;">閉じる</button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                
+                modal.onclick = (e) => {
+                    if (e.target === modal) modal.remove();
+                };
+            } catch (error) {
+                showMessage('メールの取得に失敗しました', 'error');
+                console.error(error);
+            }
+        }
+
+        // 自動更新開始
+        function startAutoRefresh() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(refreshInbox, 10000); // 10秒ごと
+        }
+
+        // ログアウト
+        function logout() {
+            localStorage.removeItem('temp_token');
+            localStorage.removeItem('current_email');
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            location.reload();
+        }
+
+        // メッセージ表示
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.innerHTML = `<div class="${className}">${msg}</div>`;
+            setTimeout(() => messageDiv.innerHTML = '', 5000);
+        }
+
+        // ユーティリティ関数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return '今';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '時間前';
+            return new Date(timestamp).toLocaleString('ja-JP', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
